@@ -8,7 +8,7 @@
 
 An autonomous, proactive **NetDevOps / Self-Healing Routing** lab built with **Python (Netmiko)**, **FRRouting (OSPF)**, and **Containerlab**.
 
-Standard link-state routing protocols such as OSPF react only after a physical interface goes completely down (*reactive recovery*). This project implements a Python telemetry agent that continuously monitors **latency (RTT)**, **packet loss**, and **interface CRC/RX error counters** across a redundant diamond topology. When soft link degradation begins—before a hard failure occurs—the agent proactively adjusts OSPF interface costs symmetrically to shift traffic to a healthy backup path, then automatically restores the primary path once stability is confirmed.
+Standard link-state routing protocols such as OSPF react only after a physical interface goes completely down. This project implements a Python telemetry agent that continuously monitors **latency (RTT)**, **packet loss**, and **interface CRC/RX error counters** across a redundant diamond topology. When soft link degradation begins—before a hard failure occurs—the agent proactively adjusts OSPF interface costs symmetrically to shift traffic to a healthy backup path, then automatically restores the primary path once stability is confirmed.
 
 ---
 
@@ -45,7 +45,7 @@ flowchart TB
 ## Key Engineering Features
 
 * **Proactive Soft-Failure Detection:** Identifies high latency (`> 100 ms`), packet loss (`> 5%`), and incremental CRC/RX error deltas (`Δ > 0`) before a physical link drops.
-* **Anti-Flapping Hysteresis:** Requires **2** consecutive degraded polls to trigger failover and **4** consecutive healthy polls to perform autonomous failback (auto-recovery).
+* **Anti-Flapping Hysteresis:** Requires **2** consecutive degraded polls to trigger failover and **4** consecutive healthy polls to perform autonomous failback.
 * **Symmetric Routing Enforcement:** Updates OSPF interface costs (`10 -> 500`) on both `R1` and `R2` simultaneously to prevent asymmetric forwarding paths.
 * **Direct Link Probing:** Probes the point-to-point neighbor IP (`10.0.12.2`) directly so primary link health remains measurable even while user traffic flows across the backup path (`R3`).
 * **Automated Telemetry & Testing:** Logs time-series metrics to CSV, plots failover/failback timelines with Matplotlib, and validates parsers with Python `unittest`.
@@ -122,7 +122,7 @@ sudo containerlab destroy -t topology/topology.clab.yml
 
 ## Experimental Results
 
-The chart below captures live telemetry during a controlled latency-injection experiment. After `150 ms` delay is injected on `R1-eth1`, the agent confirms degradation across two polling cycles and raises OSPF interface costs (`10 -> 500`), shifting end-to-end traffic onto the backup path (shaded orange region). Once the fault is cleared, the agent verifies link stability across four cycles and autonomously restores the primary path.
+The chart below captures live telemetry during a controlled latency-injection experiment. After `150 ms` delay is injected on `R1-eth1`, the agent confirms degradation across two polling cycles and raises OSPF interface costs (`10 -> 500`), shifting end-to-end traffic onto the backup path. Once the fault is cleared, the agent verifies link stability across four cycles and autonomously restores the primary path.
 
 ![Self-Healing OSPF Telemetry Results](docs/self_healing_results.png)
 
