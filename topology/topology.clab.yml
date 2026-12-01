@@ -1,0 +1,76 @@
+name: self-healing
+
+mgmt:
+  network: self-healing-mgmt
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  nodes:
+    r1:
+      kind: linux
+      image: frr-ssh:latest
+      mgmt-ipv4: 172.20.20.11
+      sysctls:
+        net.ipv4.ip_forward: 1
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r1.conf:/etc/frr/frr.conf
+
+    r2:
+      kind: linux
+      image: frr-ssh:latest
+      mgmt-ipv4: 172.20.20.12
+      sysctls:
+        net.ipv4.ip_forward: 1
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r2.conf:/etc/frr/frr.conf
+
+    r3:
+      kind: linux
+      image: frr-ssh:latest
+      mgmt-ipv4: 172.20.20.13
+      sysctls:
+        net.ipv4.ip_forward: 1
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r3.conf:/etc/frr/frr.conf
+
+    r4:
+      kind: linux
+      image: frr-ssh:latest
+      mgmt-ipv4: 172.20.20.14
+      sysctls:
+        net.ipv4.ip_forward: 1
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r4.conf:/etc/frr/frr.conf
+
+    pc1:
+      kind: linux
+      image: alpine:latest
+      mgmt-ipv4: 172.20.20.21
+      exec:
+        - ip addr add 192.168.1.10/24 dev eth1
+        - ip route add 192.168.2.0/24 via 192.168.1.1
+        - ip route add 10.0.0.0/8 via 192.168.1.1
+
+    pc2:
+      kind: linux
+      image: alpine:latest
+      mgmt-ipv4: 172.20.20.22
+      exec:
+        - ip addr add 192.168.2.10/24 dev eth1
+        - ip route add 192.168.1.0/24 via 192.168.2.1
+        - ip route add 10.0.0.0/8 via 192.168.2.1
+
+  links:
+    # Ana Hat (Üst Yol)
+    - endpoints: ["r1:eth1", "r2:eth1"]
+    - endpoints: ["r2:eth2", "r4:eth1"]
+    # Yedek Hat (Alt Yol)
+    - endpoints: ["r1:eth2", "r3:eth1"]
+    - endpoints: ["r3:eth2", "r4:eth2"]
+    # Uç Bilgisayar Bağlantıları
+    - endpoints: ["pc1:eth1", "r1:eth3"]
+    - endpoints: ["pc2:eth1", "r4:eth3"]
