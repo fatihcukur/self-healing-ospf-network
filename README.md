@@ -12,16 +12,16 @@ The lab separates the **Data Plane** (OSPF routing between routers and hosts) fr
 
 ```mermaid
 graph LR
-    PC1[PC1<br/>192.168.1.10] --- R1[R1<br/>1.1.1.1]
-    R1 -- "Primary Link (eth1)<br/>10.0.12.0/30 | Cost: 10" --- R2[R2<br/>2.2.2.2]
-    R2 -- "Primary Link (eth2)<br/>10.0.24.0/30 | Cost: 10" --- R4[R4<br/>4.4.4.4]
-    R1 -- "Backup Link (eth2)<br/>10.0.13.0/30 | Cost: 50" --- R3[R3<br/>3.3.3.3]
+    PC1["PC1<br/>192.168.1.10"] --- R1["R1<br/>1.1.1.1"]
+    R1 -- "Primary Link (eth1)<br/>10.0.12.0/30 | Cost: 10" --- R2["R2<br/>2.2.2.2"]
+    R2 -- "Primary Link (eth2)<br/>10.0.24.0/30 | Cost: 10" --- R4["R4<br/>4.4.4.4"]
+    R1 -- "Backup Link (eth2)<br/>10.0.13.0/30 | Cost: 50" --- R3["R3<br/>3.3.3.3"]
     R3 -- "Backup Link (eth2)<br/>10.0.34.0/30 | Cost: 50" --- R4
-    R4 --- PC2[PC2<br/>192.168.2.10]
+    R4 --- PC2["PC2<br/>192.168.2.10"]
 
-    Agent((Python Self-Healing Agent<br/>Netmiko SSH / OOB Mgmt)) -. "Telemetry & OSPF Cost Update" .-> R1
-    Agent -. "Symmetric Cost Update" .-> R2
-
+    Agent(("Python Self-Healing Agent<br/>Netmiko SSH / OOB Mgmt")) -.->|"Telemetry & OSPF Cost Update"| R1
+    Agent -.->|"Symmetric Cost Update"| R2
+```
 
 ## Key Engineering Features
 
